@@ -107,6 +107,15 @@ function getReadings(){
       var hum = myObj.humidity;
       gaugeTemp.value = temp;
       gaugeHum.value = hum;
+      
+      var ledState = myObj.ledState;
+      
+      if(ledState){
+        btn.classList.add('active');
+      }
+      else{
+        btn.classList.remove('active');
+      }      
     }
   }; 
   xhr.open("GET", "/readings", true);
@@ -136,5 +145,37 @@ if (!!window.EventSource) {
     console.log(myObj);
     gaugeTemp.value = myObj.temperature;
     gaugeHum.value = myObj.humidity;
+    
+    var ledState = myObj.ledState;  
+      if(ledState){
+        btn.classList.add('active');
+      }
+      else{
+        btn.classList.remove('active');
+      }      
   }, false);
 }
+
+const btn = document.getElementById('toggle-led-btn');
+
+btn.addEventListener('click', async _ => {
+  var ledState;
+  try {     
+    const response = await fetch('toggle_led', {
+      method: 'get'
+    });
+    console.log('Completed!', response);
+    const data = await response.json();
+    ledState = data.ledState;
+    console.log(ledState);
+  } catch(err) {
+    console.error(`Error: ${err}`);
+  }
+  
+  if(ledState){
+    btn.classList.add('active');
+  }
+  else{
+    btn.classList.remove('active');
+  }
+});
